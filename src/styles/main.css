@@ -1,0 +1,10 @@
+/* ===========================================
+   FICHIER CSS PRINCIPAL - IMPORTS
+   =========================================== */
+
+@import './variables.css';
+@import './layout.css';
+@import './components.css';
+@import './animations.css';
+
+/* Styles spécifiques à l'application qui ne rentrent pas ailleurs */

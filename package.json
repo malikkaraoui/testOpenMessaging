@@ -1,0 +1,43 @@
+{
+  "name": "blockchain-simulator",
+  "private": true,
+  "version": "1.0.0-modular",
+  "description": "Simulation de réseau blockchain modulaire et optimisée",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:legacy": "vite --config vite.config.js demo58.html",
+    "build": "vite build",
+    "build:analyze": "vite build --mode analyze",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "clean": "rm -rf dist",
+    "test": "echo \"Tests à implémenter\" && exit 0"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "@vitejs/plugin-react": "^5.1.0",
+    "eslint": "^9.39.1",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.24",
+    "globals": "^16.5.0",
+    "vite": "^7.2.2",
+    "vite-bundle-analyzer": "^0.7.0"
+  },
+  "keywords": [
+    "blockchain",
+    "simulation",
+    "network",
+    "modular",
+    "vanilla-js"
+  ],
+  "author": "Malik",
+  "license": "MIT"
+}

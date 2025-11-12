@@ -1,0 +1,40 @@
+/* ===========================================
+   VARIABLES CSS GLOBALES
+   =========================================== */
+
+:root {
+  /* Dimensions */
+  --dash-h: 80px;               /* Hauteur dashboard (2 lignes) */
+  --l1-h: 320px;               /* Hauteur panneau L1 */
+  
+  /* Couleurs principales */
+  --accent: #10B981;           /* Vert émeraude */
+  --bg-dark: #0a0a0a;         /* Fond principal */
+  --bg-panel: #111827;        /* Fond panneaux */
+  --bg-box: #1f2937;          /* Fond boîtes */
+  
+  /* Texte */
+  --txt-main: #e5e7eb;        /* Texte principal */
+  --txt-dim: #9ca3af;         /* Texte atténué */
+  
+  /* États */
+  --color-connected: var(--accent);
+  --color-sync: #f59e0b;
+  --color-disconnected: #ef4444;
+  --color-warning: #fbbf24;
+  
+  /* Bordures */
+  --border-color: #374151;
+  --border-radius: 6px;
+  --border-radius-lg: 10px;
+  
+  /* Ombres */
+  --shadow-sm: 0 2px 4px rgba(0,0,0,.5);
+  --shadow-md: 0 2px 8px rgba(0,0,0,.5);
+  --shadow-lg: inset 0 4px 6px rgba(0,0,0,.3);
+  
+  /* Transitions */
+  --transition-fast: 0.25s ease;
+  --transition-normal: 0.35s ease;
+  --transition-slow: 0.5s ease;
+}

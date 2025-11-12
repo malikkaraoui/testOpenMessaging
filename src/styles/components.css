@@ -1,0 +1,208 @@
+/* ===========================================
+   COMPOSANTS UI
+   =========================================== */
+
+/* === NŒUDS DU RÉSEAU === */
+.node {
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-lg);
+  background: var(--bg-box);
+  box-shadow: var(--shadow-md);
+  padding: 8px;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: box-shadow var(--transition-fast);
+}
+
+.node h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+}
+
+/* === BADGES D'ÉTAT === */
+.badge {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+  border: 1px solid transparent;
+}
+
+.badge.connected {
+  background: var(--color-connected);
+}
+
+.badge.sync {
+  background: var(--color-sync);
+}
+
+.badge.disconnected {
+  background: var(--color-disconnected);
+}
+
+.badge.executing {
+  animation: pulse 1s infinite alternate;
+}
+
+/* === LOGS DES NŒUDS === */
+.log {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: calc(1.35em * 3 + 6px);
+  overflow: hidden;
+}
+
+.node .cell-log-line {
+  font-size: 0.72rem;
+  line-height: 1.2;
+}
+
+/* === PANNEAUX L1 === */
+.l1-title {
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: bold;
+  padding: 4px 6px;
+  text-align: center;
+}
+
+.vital-title {
+  background: #059669;
+}
+
+.l1-vital-box,
+.l1-middle-box,
+.l1-ephem-box {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.vital-list {
+  flex: 1;
+  overflow-y: auto;
+  max-height: 260px;
+  padding: 4px 6px;
+}
+
+.vital-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  align-items: center;
+  padding: 3px 0;
+  border-bottom: 1px dashed var(--border-color);
+  font-size: 0.78rem;
+}
+
+.vital-key {
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.76rem;
+}
+
+.vital-value {
+  font-family: ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--txt-main);
+}
+
+.vital-sep {
+  border-top: 1px solid var(--border-color);
+  margin: 4px 0;
+}
+
+.l1-log {
+  flex: 1;
+  padding: 4px 6px;
+  overflow-y: auto;
+  font-family: ui-monospace, monospace;
+  font-size: 0.74rem;
+  color: var(--txt-dim);
+}
+
+/* === LOG ÉPHÉMÈRE === */
+#ephem-log {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 4px;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.ephem-line {
+  opacity: 1;
+  transition: opacity var(--transition-normal);
+}
+
+.ephem-fade {
+  opacity: 0;
+}
+
+/* === CONTRÔLES === */
+.timeline-top select,
+.timeline-top input,
+.timeline-top button {
+  font-size: 0.85rem;
+  padding: 4px 6px;
+  background: var(--bg-panel);
+  color: var(--txt-main);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+}
+
+#controls-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#toggleBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--border-radius);
+  border: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  cursor: pointer;
+  background: var(--bg-box);
+  color: var(--txt-main);
+  transition: background-color var(--transition-fast);
+}
+
+#toggleBtn:hover {
+  background: var(--border-color);
+}
+
+.counter {
+  font-family: ui-monospace, monospace;
+}
+
+button.small:hover {
+  background: var(--border-color);
+}
+
+.timeline-top .block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.timeline-top label {
+  font-size: 0.75rem;
+  color: var(--txt-dim);
+}

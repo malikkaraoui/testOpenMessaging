@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Blockchain ONE – Scénario 5.7 (Démo 57 Dark)</title>
+
+
+
+
+<style>
+:root{
+  --dash-h:80px;               /* ↑ plus haut car 2 lignes */
+  --l1-h:320px;
+  --accent:#10B981;            /* vert émeraude */
+  --bg-dark:#0a0a0a;
+  --bg-panel:#111827;
+  --bg-box:#1f2937;
+  --txt-main:#e5e7eb;
+  --txt-dim:#9ca3af;
+}
+
+/* === Blocage du scroll global === */
+html, body {
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+*{box-sizing:border-box;}
+body {
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: var(--bg-dark);
+  color: var(--txt-main);
+  /* espace pour ne pas recouvrir la barre du haut ni L1 */
+  padding: var(--dash-h) 20px calc(var(--dash-h) + var(--l1-h) + 10px) 20px;
+}
+
+h1{font-size:1rem;margin:0 0 10px 0;color:var(--accent);}
+
+/* ---- NODES ---- */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:12px;
+}
+.node{
+  border:1px solid #374151;
+  border-radius:10px;
+  background:var(--bg-box);
+  box-shadow:0 2px 8px rgba(0,0,0,.5);
+  padding:8px;
+  min-height:150px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  transition:box-shadow .25s ease;
+}
+.node h3{
+  margin:0;
+  font-size:.95rem;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:var(--accent);
+}
+.badge{
+  width:12px;height:12px;border-radius:50%;
+  display:inline-block;border:1px solid transparent;
+}
+.connected{background:var(--accent);}
+.sync{background:#f59e0b;}
+.disconnected{background:#ef4444;}
+.executing{animation:pulse 1s infinite alternate;}
+@keyframes pulse{0%{background:var(--accent);}100%{background:transparent;border-color:var(--accent);}}
+
+/* ---- LOGS ---- */
+.log{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  max-height: calc(1.35em * 3 + 6px);
+  overflow:hidden;
+}
+.node .cell-log-line {
+  font-size: 0.72rem;
+  line-height: 1.2;
+}
+/* Log global Éphémère */
+#ephem-log {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 4px;
+  white-space: normal;
+  word-break: break-word;
+}
+
+/* ---- HALOS ---- */
+.halo-malik{box-shadow:0 0 0 4px rgba(16,185,129,0.5),0 0 14px 4px rgba(16,185,129,0.4);animation:haloM 1s infinite alternate;}
+.halo-laura{box-shadow:0 0 0 4px rgba(59,130,246,0.5),0 0 14px 4px rgba(59,130,246,0.4);animation:haloL 1s infinite alternate;}
+.halo-anais{box-shadow:0 0 0 4px rgba(236,72,153,0.5),0 0 14px 4px rgba(236,72,153,0.4);animation:haloA 1s infinite alternate;}
+@keyframes haloM{0%{box-shadow:0 0 0 4px rgba(16,185,129,0.5);}100%{box-shadow:0 0 0 6px rgba(16,185,129,0.7);}}
+@keyframes haloL{0%{box-shadow:0 0 0 4px rgba(59,130,246,0.5);}100%{box-shadow:0 0 0 6px rgba(59,130,246,0.7);}}
+@keyframes haloA{0%{box-shadow:0 0 0 4px rgba(236,72,153,0.5);}100%{box-shadow:0 0 0 6px rgba(236,72,153,0.7);}}
+
+/* ---- Blink arrivée ---- */
+.blink-dest{animation:blinkDest 0.45s ease-in-out 2;}
+@keyframes blinkDest{
+  0%{box-shadow:0 0 0 6px rgba(253,224,71,0.6);}
+  50%{box-shadow:0 0 0 12px rgba(253,224,71,0.9);}
+ 100%{box-shadow:0 0 0 6px rgba(253,224,71,0.6);}
+}
+
+/* ---- L1 ---- */
+.l1-band{
+  position:relative;
+  margin-top:20px;
+  height:var(--l1-h);
+  background:#111827;
+  border-top:2px solid var(--accent);
+  display:grid;
+  grid-template-columns:1.3fr 1fr 1fr;
+  gap:10px;
+  padding:8px 12px;
+  box-shadow:inset 0 4px 6px rgba(0,0,0,.3);
+  z-index:900;
+  color:var(--txt-main);
+}
+.l1-title{
+  background:var(--accent);
+  color:#fff;
+  font-size:.8rem;
+  font-weight:bold;
+  padding:4px 6px;
+  text-align:center;
+}
+.vital-title{background:#059669;}
+
+.l1-vital-box,
+.l1-middle-box,
+.l1-ephem-box{
+  background:var(--bg-panel);
+  border:1px solid #374151;
+  border-radius:6px;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.vital-list{
+  flex:1;
+  overflow-y:auto;
+  max-height:260px;
+  padding:4px 6px;
+}
+.vital-row{
+  display:grid;
+  grid-template-columns:auto 1fr;
+  gap:8px;
+  align-items:center;
+  padding:3px 0;
+  border-bottom:1px dashed #374151;
+  font-size:.78rem;
+}
+.vital-key{color:var(--accent);font-weight:600;font-size:.76rem;}
+.vital-value{font-family:ui-monospace,monospace;font-size:.75rem;color:var(--txt-main);}
+.vital-sep{border-top:1px solid #374151;margin:4px 0;}
+.l1-log{
+  flex:1;
+  padding:4px 6px;
+  overflow-y:auto;
+  font-family:ui-monospace,monospace;
+  font-size:.74rem;
+  color:var(--txt-dim);
+}
+.ephem-line{opacity:1;transition:opacity .35s ease;}
+.ephem-fade{opacity:0;}
+
+/* ---- Timeline top (barre supérieure) ---- */
+.timeline-top {
+  background: #1f2937;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  border-bottom: 1px solid #374151;
+  position: fixed;
+  top: 0;
+  left: 0; right: 0;
+  height: 80px;                      /* ↑ plus haut */
+  display: flex;
+  flex-wrap: wrap;                   /* permet le passage à 2 lignes */
+  align-content: center;             /* centre verticalement les 2 lignes */
+  justify-content: space-between;
+  padding: 6px 20px;
+  gap: 20px;
+  z-index: 950;
+  font-size: 0.9rem;
+  color: var(--txt-main);
+}
+
+.timeline-top select,
+.timeline-top input,
+.timeline-top button {
+  font-size: 0.85rem;
+  padding: 4px 6px;
+  background: #111827;
+  color: var(--txt-main);
+  border: 1px solid #374151;
+  border-radius: 4px;
+}
+
+#controls-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;                   /* si trop serré, passe en 2 lignes */
+}
+
+#toggleBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  border: 1px solid #374151;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  cursor: pointer;
+  background: #1f2937;
+  color: var(--txt-main);
+}
+#toggleBtn:hover { background: #374151; }
+
+.counter { font-family: ui-monospace, monospace; }
+button.small:hover { background: #374151; }
+
+.timeline-top .block {
+  display: flex;
+  flex-direction: column;     /* titre au-dessus du select/bouton */
+  gap: 2px;
+}
+.timeline-top label {
+  font-size: 0.75rem;
+  color: var(--txt-dim);
+}
+</style>
+</head>
+
+<body>
+
+<div class="timeline-top">
+  <div id="controls-left">
+    <div id="toggleBtn" onclick="togglePause()">⏸</div>
+
+    <div class="block">
+      <label>Utilisateurs</label>
+      <div style="display:flex;gap:6px;">
+        <select id="extraCount">
+          <option value="0" selected>0</option>
+          <option value="1">1</option><option value="2">2</option>
+          <option value="3">3</option><option value="4">4</option>
+          <option value="5">5</option><option value="6">6</option>
+          <option value="7">7</option><option value="8">8</option>
+          <option value="9">9</option><option value="10">10</option>
+          <option value="11">11</option><option value="12">12</option>
+          <option value="13">13</option><option value="14">14</option>
+          <option value="15">15</option><option value="16">16</option>
+          <option value="17">17</option><option value="18">18</option>
+          <option value="19">19</option><option value="20">20</option>
+        </select>
+        <button class="small" onclick="validateParticipants()">Valider</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="block">
+    <label>Vitesse</label>
+    <select id="speedSelect" onchange="changeSpeed()">
+      <option value="0.25">x4 plus rapide</option>
+      <option value="0.5">x2 plus rapide</option>
+      <option value="1" selected>Normal</option>
+      <option value="2">x2 plus lent</option>
+      <option value="4">x4 plus lent</option>
+    </select>
+  </div>
+
+  <div class="block">
+    <label>Messages livrés</label>
+    <div class="counter"><span id="msgCount">0 / 0</span></div>
+  </div>
+
+  <div class="block">
+    <label>Chrono</label>
+    <div><span id="chrono">00:00:00</span></div>
+  </div>
+</div>
+
+<h1>🧪 Démo — Simulation du Réseau</h1>
+
+<!-- === GRID === -->
+<div class="grid">
+  <div class="node" id="malik"><h3>Malik <span id="badge-malik" class="badge connected"></span></h3><div id="log-malik" class="log"></div></div>
+  <div class="node" id="xx"><h3>Relais XX <span id="badge-xx" class="badge connected"></span></h3><div id="log-xx" class="log"></div></div>
+  <div class="node" id="yy"><h3>Relais YY <span id="badge-yy" class="badge connected"></span></h3><div id="log-yy" class="log"></div></div>
+  <div class="node" id="zz"><h3>Relais ZZ <span id="badge-zz" class="badge connected"></span></h3><div id="log-zz" class="log"></div></div>
+  <div class="node" id="laura"><h3>Laura <span id="badge-laura" class="badge connected"></span></h3><div id="log-laura" class="log"></div></div>
+  <div class="node" id="anais"><h3>Anaïs <span id="badge-anais" class="badge connected"></span></h3><div id="log-anais" class="log"></div></div>
+  <div class="node" id="kevin"><h3>Kevin <span id="badge-kevin" class="badge disconnected"></span></h3><div id="log-kevin" class="log"></div></div>
+</div>
+
+<!-- === L1 BAND === -->
+<div class="l1-band">
+  <div class="l1-vital-box">
+    <div class="vital-fixed">
+      <div class="l1-title vital-title">L1 – FONDATION RÉSEAU</div>
+      <div class="vital-list">
+        <div class="vital-row"><div class="vital-key">👥 Nœuds actifs</div><div class="vital-value" id="vital-count">0</div></div>
+        <div class="vital-row"><div class="vital-key">👤 Participants</div><div class="vital-value" id="vital-participants"></div></div>
+        <div class="vital-row"><div class="vital-key">🆔 Identité nœud</div><div class="vital-value" id="vital-ids"></div></div>
+        <div class="vital-row"><div class="vital-key">🌐 Statut réseau</div><div class="vital-value" id="vital-status"></div></div>
+        <div class="vital-row"><div class="vital-key">💓 Dernier heartbeat</div><div class="vital-value" id="vital-heartbeat"></div></div>
+        <div class="vital-row"><div class="vital-key">⭐ Note de relais</div><div class="vital-value" id="vital-relaynote">XX=0.92 YY=0.95 ZZ=0.91</div></div>
+        <div class="vital-row"><div class="vital-key">🕓 Fenêtres horaires</div><div class="vital-value" id="vital-windows">Malik=24/7 | Kevin=08-22h | Relais=24/7</div></div>
+        <div class="vital-row"><div class="vital-key">📦 Messages non délivrés</div><div class="vital-value" id="vital-undelivered">—</div></div>
+        <div class="vital-row"><div class="vital-key">📥 Tampons offline</div><div class="vital-value" id="vital-offline">ZZ(0), YY(0)</div></div>
+        <div class="vital-row"><div class="vital-key">🔢 Index & compteurs ST</div><div class="vital-value" id="vital-stats">Height=0 | ST=0x0</div></div>
+        <div class="vital-row"><div class="vital-key">⚙️ Paramètres globaux</div><div class="vital-value" id="vital-params">TTL=4s-window | MaxHop=4</div></div>
+      </div>
+      <div class="vital-sep"></div>
+    </div>
+  </div>
+
+  <div class="l1-middle-box">
+    <div class="l1-title">L1 – JOURNAL CENTRAL</div>
+    <div id="middle-log" class="l1-log"></div>
+  </div>
+
+  <div class="l1-ephem-box">
+    <div class="l1-title">L1 – ÉPHÉMÈRE (⚠️ Historique glissant ≈ 4 s)</div>
+    <div id="ephem-log" class="l1-log"></div>
+  </div>
+</div>
+
+<script>
+
+
+function addMiddleLog(txt) {
+  // ⛔ Respecte la fenêtre de calme après purge
+  if (window._lastPurgeTime && Date.now() - window._lastPurgeTime < 600) return;
+
+  const logPanel = document.querySelector("#middle-log");
+  if (!logPanel) return;
+
+  const line = document.createElement("div");
+  const fullText = `[${new Date().toISOString()}] ${txt}`;
+  line.textContent = fullText;
+  logPanel.appendChild(line);
+
+  // 🧠 Buffer logique = texte (pas d’éléments DOM)
+  window.l1LogBuffer = window.l1LogBuffer || [];
+  window.l1LogBuffer.push(fullText);
+
+  // 🧹 Garde max 30 lignes à l’écran
+  while (logPanel.childElementCount > 30) {
+    logPanel.removeChild(logPanel.firstChild);
+  }
+  // Et garde aussi 30 entrées côté buffer logique
+  if (window.l1LogBuffer.length > 30) {
+    window.l1LogBuffer = window.l1LogBuffer.slice(-30);
+  }
+}
+
+
+
+/* ==== JS d’origine inchangé ==== */
+let paused=false,speedFactor=1,chronoSeconds=0;
+function togglePause(){paused=!paused;document.getElementById('toggleBtn').textContent=paused?'▶':'⏸';}
+function changeSpeed(){speedFactor=parseFloat(document.getElementById('speedSelect').value);}
+function pad2(n){return String(n).padStart(2,'0');}
+function formatTime(s){const h=pad2(Math.floor(s/3600));const m=pad2(Math.floor((s%3600)/60));const ss=pad2(Math.floor(s%60));return `${h}:${m}:${ss}`;}
+function updateChrono(){if(!paused){chronoSeconds+=(0.2/speedFactor);document.getElementById('chrono').textContent=formatTime(chronoSeconds);}}
+setInterval(updateChrono,200);
+
+let totalSent=0,totalDelivered=0;
+function updateCounter(){document.getElementById('msgCount').textContent=`${totalDelivered} / ${totalSent}`;}
+
+const registry={malik:{id:'m#01',role:'sender',online:true},laura:{id:'l#02',role:'receiver',online:true},anais:{id:'a#03',role:'sender',online:true},xx:{id:'x#11',role:'relay',online:true},yy:{id:'y#12',role:'relay',online:true},zz:{id:'z#13',role:'relay',online:true},kevin:{id:'k#21',role:'receiver',online:false}};
+let chainHeight=0,stIndex=0;
+const offlineBuffers={ZZ:0,YY:0};
+const pendingBackups={};
+
+function updateVitalFixed(){
+ const names=Object.keys(registry).filter(k=>registry[k].online);
+ document.getElementById('vital-count').textContent=names.length;
+ document.getElementById('vital-participants').textContent=names.join(', ');
+ document.getElementById('vital-ids').textContent=names.map(k=>registry[k].id).join(', ');
+ const status=Object.keys(registry).map(k=>`${k}:${registry[k].online?'ON':'OFF'}`).join(' | ');
+ document.getElementById('vital-status').textContent=status;
+ document.getElementById('vital-heartbeat').textContent=new Date().toLocaleTimeString();
+ document.getElementById('vital-undelivered').textContent=Object.keys(pendingBackups).length?Object.keys(pendingBackups).join(', '):'—';
+ document.getElementById('vital-offline').textContent=`ZZ(${offlineBuffers.ZZ||0}), YY(${offlineBuffers.YY||0})`;
+ document.getElementById('vital-stats').textContent=`Height=${chainHeight} | ST=0x${stIndex.toString(16)}`;
+}
+setInterval(updateVitalFixed,1000);
+
+function vitalEvent(msg){
+  addMiddleLog(msg);
+}
+
+
+
+
+function ephemAdd(text) {
+  if (window._lastPurgeTime && Date.now() - window._lastPurgeTime < 600) return;
+  const box = document.getElementById('ephem-log');
+  if (!box) return;
+  const line = document.createElement("div");
+  line.className = "ephem-line";
+  line.textContent = text;
+  box.appendChild(line);
+  box.scrollTop = box.scrollHeight;
+  while (box.childElementCount > 80) box.removeChild(box.firstChild);
+}
+
+
+
+function addHalo(nodeId,sender){
+ const el=document.getElementById(nodeId);
+ if(!el)return;
+ el.classList.remove('halo-malik','halo-laura','halo-anais');
+ if(sender==='malik')el.classList.add('halo-malik');
+ else if(sender==='laura')el.classList.add('halo-laura');
+ else if(sender==='anais')el.classList.add('halo-anais');
+ else el.classList.add('halo-malik');
+}
+function removeAllHalos(nodeId){
+ const el=document.getElementById(nodeId);
+ if(!el)return;el.classList.remove('halo-malik','halo-laura','halo-anais');
+}
+function moveHalo(fromNode,toNode,sender){
+ if(fromNode)removeAllHalos(fromNode);
+ addHalo(toNode,sender);
+}
+function blinkDest(nodeId){
+ const el=document.getElementById(nodeId);
+ if(!el)return;el.classList.add('blink-dest');
+ setTimeout(()=>el.classList.remove('blink-dest'),900);
+}
+
+function setBadge(id,state){
+ const el=document.getElementById('badge-'+id);
+ if(!el)return;el.className='badge';
+ if(state==='connected')el.classList.add('connected');
+ else if(state==='sync')el.classList.add('sync');
+ else if(state==='disconnected')el.classList.add('disconnected');
+ else if(state==='executing')el.classList.add('executing');
+}
+
+function log(id, msg) {
+  const box = document.getElementById('log-' + id);
+  if (!box) return;
+  const line = document.createElement('div');
+  line.className = 'cell-log-line';
+  line.textContent = msg;
+  box.insertBefore(line, box.firstChild);
+  while (box.childElementCount > 3) box.removeChild(box.lastChild);
+}
+function clearLog(id) {
+  const box = document.getElementById('log-' + id);
+  if (box) box.replaceChildren();
+}
+
+function delay(ms){return new Promise(res=>{let e=0;function step(){if(!paused)e+=100;if(e>=ms*speedFactor)res();else setTimeout(step,100);}step();});}
+
+async function deliverTo(destId,mid,participantsToPurge,sender,prevNode){
+ moveHalo(prevNode,destId,sender);
+ setBadge(destId,'executing');
+ log(destId,`📩 ${mid} reçu !`);
+ log(destId,`💾 Sauvegarde locale`);
+ ephemAdd(`📩 ${mid} livré à ${destId}`);
+ L1.l1Ack(`${destId} confirme réception ${mid}`);
+
+ // 📍 LIAISON MOTEUR L1 : finalité automatique à la livraison
+if (window.L1 && L1.finalizeTicket) {
+  L1.finalizeTicket(mid);
+}
+
+ chainHeight++;stIndex=(stIndex+1)%65536;updateVitalFixed();
+ await delay(900);
+ removeAllHalos(destId);blinkDest(destId);setBadge(destId,'connected');
+ totalDelivered++;updateCounter();
+ if(participantsToPurge){participantsToPurge.forEach(p=>clearLog(p));}
+ await delay(120);
+}
+
+async function relay(fromId,toId,mid,sender){
+ moveHalo(fromId,toId,sender);
+ setBadge(toId,'executing');
+ log(toId,`📥 ${mid} ← ${fromId}`);
+ ephemAdd(`✈︎ ${mid} ${fromId} → ${toId} (relay)`);
+ await delay(260);
+ setBadge(toId,'connected');
+}
+
+async function sendChain({id:mid,from,hops,to,sender}){
+ totalSent++;updateCounter();
+ // 📍 LIAISON MOTEUR L1 : crée un ticket à chaque départ
+if (window.L1 && L1.createTicket) {
+  L1.createTicket({ sender: from, receiver: to, id: mid });
+}
+
+ const fullRoute=[from,...hops,to].join(' → ');
+ ephemAdd(`✈︎ ${mid} ${fullRoute} (départ)`);
+ moveHalo(null,from,sender);
+ setBadge(from,'executing');log(from,`📤 Envoi ${mid} → ${to}`);
+ ephemAdd(`📤 ${mid} ${from} → ${to} (départ)`);
+ await delay(280);
+ let prev=from;
+ for(const hop of hops){await relay(prev,hop,mid,sender);prev=hop;}
+ await relay(prev,to,mid,sender);
+ const participants=[from,...hops];
+ await deliverTo(to,mid,participants,sender,prev);
+ L1.l1Info(`Bloc ajouté : ${mid}`);
+ await delay(240);
+ L1.l1Info(`🧹 Purge sélective (éphémère)`);
+}
+
+let zzBuffer=[];
+function isKevinOnline(round){return((round-1)%6)<3;}
+let lastKevinOnline=null;
+async function handleKevinState(round){
+ const online=isKevinOnline(round);
+ if(lastKevinOnline===null){
+  lastKevinOnline=online;registry.kevin.online=online;updateVitalFixed();
+  setBadge('kevin',online?'connected':'disconnected');
+  L1.l1Info(online?'Kevin présent (Up)':'Kevin hors-ligne (Down)');
+  return;
+ }
+ if(online!==lastKevinOnline){
+  registry.kevin.online=online;updateVitalFixed();
+  if(online){
+   setBadge('kevin','sync');L1.l1Info('Kevin se resynchronise…');await delay(400);
+   setBadge('kevin','connected');L1.l1Join('Kevin');
+   if(zzBuffer.length){
+    L1.l1Info(`Flush ZZ → Kevin : ${zzBuffer.length} msg`);
+    for(const mid of zzBuffer){log('kevin',`📩 ${mid} reçu après reco`);await delay(160);ephemAdd(`📤 ZZ restitue ${mid} à Kevin`);}
+    zzBuffer=[];offlineBuffers.ZZ=0;updateVitalFixed();
+   }
+  }else{
+   setBadge('kevin','disconnected');L1.l1Info('Kevin se déconnecte');
+  }
+  lastKevinOnline=online;
+ }
+}
+
+let extraCounter=100;
+const extraNamesPool=["Léo","Sofia","Kai","Iris","Nina","Hugo","Amir","Lina","Eli","Noa","Sami","Lara","Yanis","Mila","Zoé","Adam","Nora","Luan","Aya","Eden","Maya","Owen","Jade","Luca","Eliott","Noah","Léna","Sara","Tom","Nils","Inès","Yara","Paul","Chloé","Yohan"];
+function uniqueName(){
+ let attempt=0;
+ while(attempt<200){
+  const base=extraNamesPool[Math.floor(Math.random()*extraNamesPool.length)];
+  if(!registry[base])return base;
+  attempt++;
+ }
+ extraCounter++;return"U"+extraCounter;
+}
+
+function validateParticipants() {
+  Object.keys(registry).forEach(name => {
+    if (!['malik','laura','anais','xx','yy','zz','kevin'].includes(name)) {
+      if (autoTimers[name]) { clearInterval(autoTimers[name]); delete autoTimers[name]; }
+      delete registry[name];
+    }
+  });
+  const n = parseInt(document.getElementById('extraCount').value, 10) || 0;
+  for (let i = 0; i < n; i++) {
+    const name = uniqueName();
+    extraCounter++;
+    registry[name] = { id: `u#${extraCounter}`, role: 'user', online: true };
+    L1.l1Join(`${name} rejoint (nouveau)`);
+    startAutoTraffic(name);
+  }
+  updateVitalFixed();
+}
+
+function onlineNodes(){return Object.keys(registry).filter(k=>registry[k].online);}
+function pickRelays(from,to){
+ const candidates=Object.keys(registry).filter(k=>registry[k].online&&k!==from&&k!==to);
+ for(let i=candidates.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}
+ return candidates.slice(0,1+Math.floor(Math.random()*2));
+}
+async function randomTrafficLoop(round = 1) {
+  if (paused) { setTimeout(() => randomTrafficLoop(round), 500); return; }
+  const users = onlineNodes();
+  if (users.length > 4) {
+    const sender = users[Math.floor(Math.random() * users.length)];
+    let receiver = sender, guard = 0;
+    while (receiver === sender && guard < 20) {
+      receiver = users[Math.floor(Math.random() * users.length)];
+      guard++;
+    }
+    const mid = `rnd-${Math.floor(Math.random() * 100000)}`;
+    const route = pickRelays(sender, receiver);
+    ephemAdd(`✈︎ ${mid} ${sender} → ${receiver} (via ${route.join(' → ') || '—'})`);
+    await sendChain({ id: mid, from: sender, hops: route, to: receiver, sender });
+    vitalEvent(`✅ ${receiver} a accusé réception de ${mid}`);
+  }
+  setTimeout(() => randomTrafficLoop(round + 1), 4000 + Math.random() * 2000);
+}
+
+const autoTimers = {}; 
+function startAutoTraffic(sender) {
+  if (autoTimers[sender]) clearInterval(autoTimers[sender]);
+  autoTimers[sender] = setInterval(() => {
+    if (paused) return;
+    if (!registry[sender] || !registry[sender].online) return;
+    const users = onlineNodes().filter(u => u !== sender);
+    if (users.length === 0) return;
+    const receiver = users[Math.floor(Math.random() * users.length)];
+    const mid = `auto-${sender}-${Math.floor(Math.random() * 100000)}`;
+    const hops = pickRelays(sender, receiver);
+    ephemAdd(`✈︎ ${mid} ${sender} → ${receiver} (auto)`);
+    sendChain({ id: mid, from: sender, hops: hops, to: receiver, sender });
+  }, 2000);
+}
+
+async function scenarioRound(round=1){
+ updateVitalFixed();
+ await handleKevinState(round);
+ const m2l=`m2l-${round}`,l2m=`l2m-${round}`,a2m=`a2m-${round}`;
+ await Promise.all([
+  sendChain({id:m2l,from:'malik',hops:['xx','yy','zz'],to:'laura',sender:'malik'}),
+  (async()=>{await delay(500);await sendChain({id:l2m,from:'laura',hops:['zz','yy','xx'],to:'malik',sender:'laura'});})(),
+  (async()=>{await delay(600);log('anais','📝 Rédige un message…');await delay(220);await sendChain({id:a2m,from:'anais',hops:['xx'],to:'malik',sender:'anais'});})(),
+ ]);
+ setTimeout(()=>scenarioRound(round+1),800);
+}
+
+window.onload=()=>{
+ updateVitalFixed();
+ scenarioRound(1);
+ setTimeout(()=>randomTrafficLoop(1),3000);
+};
+</script>
+
+
+<script type="module">
+  import { L1Mini } from './l1-engine-mini.js';
+  window.L1 = new L1Mini();
+  L1.startAutoPurge(12000);  // purge toutes les 12s
+
+
+L1.on('ack', msg => addMiddleLog(`✅ ${msg}`));
+L1.on('info', msg => addMiddleLog(`ℹ️ ${msg}`));
+L1.on('join', name => {
+  addMiddleLog(`🟢 ${name} rejoint (sync L1)`);
+  ephemAdd(`🟢 ${name} rejoint le réseau`);
+});
+
+</script>
+</body>
+</html>

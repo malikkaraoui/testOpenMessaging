@@ -1,0 +1,77 @@
+/* ===========================================
+   ANIMATIONS ET EFFETS VISUELS
+   =========================================== */
+
+/* === ANIMATION PULSE === */
+@keyframes pulse {
+  0% {
+    background: var(--accent);
+  }
+  100% {
+    background: transparent;
+    border-color: var(--accent);
+  }
+}
+
+/* === HALOS COULEURS UTILISATEURS === */
+.halo-malik {
+  box-shadow: 0 0 0 4px rgba(16,185,129,0.5), 0 0 14px 4px rgba(16,185,129,0.4);
+  animation: haloM 1s infinite alternate;
+}
+
+.halo-laura {
+  box-shadow: 0 0 0 4px rgba(59,130,246,0.5), 0 0 14px 4px rgba(59,130,246,0.4);
+  animation: haloL 1s infinite alternate;
+}
+
+.halo-anais {
+  box-shadow: 0 0 0 4px rgba(236,72,153,0.5), 0 0 14px 4px rgba(236,72,153,0.4);
+  animation: haloA 1s infinite alternate;
+}
+
+@keyframes haloM {
+  0% { box-shadow: 0 0 0 4px rgba(16,185,129,0.5); }
+  100% { box-shadow: 0 0 0 6px rgba(16,185,129,0.7); }
+}
+
+@keyframes haloL {
+  0% { box-shadow: 0 0 0 4px rgba(59,130,246,0.5); }
+  100% { box-shadow: 0 0 0 6px rgba(59,130,246,0.7); }
+}
+
+@keyframes haloA {
+  0% { box-shadow: 0 0 0 4px rgba(236,72,153,0.5); }
+  100% { box-shadow: 0 0 0 6px rgba(236,72,153,0.7); }
+}
+
+/* === ANIMATION DESTINATION === */
+.blink-dest {
+  animation: blinkDest 0.45s ease-in-out 2;
+}
+
+@keyframes blinkDest {
+  0% { box-shadow: 0 0 0 6px rgba(253,224,71,0.6); }
+  50% { box-shadow: 0 0 0 12px rgba(253,224,71,0.9); }
+  100% { box-shadow: 0 0 0 6px rgba(253,224,71,0.6); }
+}
+
+/* === TRANSITIONS GLOBALES === */
+.node {
+  transition: 
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.node:hover {
+  transform: translateY(-2px);
+}
+
+/* === ANIMATIONS DE PURGE === */
+.purge-animation {
+  transition: transform var(--transition-slow), opacity var(--transition-slow);
+}
+
+.purge-scale {
+  transform: scaleY(0.95);
+  opacity: 0.8;
+}

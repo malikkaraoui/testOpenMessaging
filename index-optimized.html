@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blockchain ONE – Simulation Réseau (Version Modulaire)</title>
+  
+  <!-- Styles modulaires -->
+  <link rel="stylesheet" href="./src/styles/main.css">
+</head>
+
+<body>
+  <!-- Barre de contrôle supérieure -->
+  <header class="timeline-top">
+    <div id="controls-left">
+      <button id="toggleBtn" title="Pause/Reprendre (Espace)">⏸</button>
+
+      <div class="block">
+        <label for="extraCount">Utilisateurs</label>
+        <div style="display: flex; gap: 6px;">
+          <select id="extraCount">
+            <option value="0" selected>0</option>
+            <option value="1">1</option><option value="2">2</option>
+            <option value="3">3</option><option value="4">4</option>
+            <option value="5">5</option><option value="6">6</option>
+            <option value="7">7</option><option value="8">8</option>
+            <option value="9">9</option><option value="10">10</option>
+            <option value="11">11</option><option value="12">12</option>
+            <option value="13">13</option><option value="14">14</option>
+            <option value="15">15</option><option value="16">16</option>
+            <option value="17">17</option><option value="18">18</option>
+            <option value="19">19</option><option value="20">20</option>
+          </select>
+          <button class="small" id="validateParticipantsBtn">Valider</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <label for="speedSelect">Vitesse</label>
+      <select id="speedSelect">
+        <option value="0.25">x4 plus rapide</option>
+        <option value="0.5">x2 plus rapide</option>
+        <option value="1" selected>Normal</option>
+        <option value="2">x2 plus lent</option>
+        <option value="4">x4 plus lent</option>
+      </select>
+    </div>
+
+    <div class="block">
+      <label>Messages livrés</label>
+      <div class="counter">
+        <span id="msgCount">0 / 0</span>
+      </div>
+    </div>
+
+    <div class="block">
+      <label>Chrono</label>
+      <div>
+        <span id="chrono">00:00:00</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenu principal -->
+  <main>
+    <h1>🧪 Démo — Simulation du Réseau (Version Modulaire)</h1>
+
+    <!-- Grille des nœuds -->
+    <section class="grid" role="region" aria-label="Nœuds du réseau">
+      <div class="node" id="malik">
+        <h3>Malik <span id="badge-malik" class="badge connected" aria-label="Statut: connecté"></span></h3>
+        <div id="log-malik" class="log" role="log" aria-label="Journal de Malik"></div>
+      </div>
+      
+      <div class="node" id="xx">
+        <h3>Relais XX <span id="badge-xx" class="badge connected" aria-label="Statut: connecté"></span></h3>
+        <div id="log-xx" class="log" role="log" aria-label="Journal du relais XX"></div>
+      </div>
+      
+      <div class="node" id="yy">
+        <h3>Relais YY <span id="badge-yy" class="badge connected" aria-label="Statut: connecté"></span></h3>
+        <div id="log-yy" class="log" role="log" aria-label="Journal du relais YY"></div>
+      </div>
+      
+      <div class="node" id="zz">
+        <h3>Relais ZZ <span id="badge-zz" class="badge connected" aria-label="Statut: connecté"></span></h3>
+        <div id="log-zz" class="log" role="log" aria-label="Journal du relais ZZ"></div>
+      </div>
+      
+      <div class="node" id="laura">
+        <h3>Laura <span id="badge-laura" class="badge connected" aria-label="Statut: connecté"></span></h3>
+        <div id="log-laura" class="log" role="log" aria-label="Journal de Laura"></div>
+      </div>
+      
+      <div class="node" id="anais">
+        <h3>Anaïs <span id="badge-anais" class="badge connected" aria-label="Statut: connecté"></span></h3>
+        <div id="log-anais" class="log" role="log" aria-label="Journal d'Anaïs"></div>
+      </div>
+      
+      <div class="node" id="kevin">
+        <h3>Kevin <span id="badge-kevin" class="badge disconnected" aria-label="Statut: déconnecté"></span></h3>
+        <div id="log-kevin" class="log" role="log" aria-label="Journal de Kevin"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Panneau L1 -->
+  <footer class="l1-band" role="complementary" aria-label="Panneau de contrôle L1">
+    <!-- Statistiques vitales -->
+    <section class="l1-vital-box">
+      <div class="vital-fixed">
+        <div class="l1-title vital-title">L1 – FONDATION RÉSEAU</div>
+        <div class="vital-list" role="region" aria-label="Statistiques réseau">
+          <div class="vital-row">
+            <div class="vital-key">👥 Nœuds actifs</div>
+            <div class="vital-value" id="vital-count">0</div>
+          </div>
+          <div class="vital-row">
+            <div class="vital-key">👤 Participants</div>
+            <div class="vital-value" id="vital-participants">—</div>
+          </div>
+          <div class="vital-row">
+            <div class="vital-key">🆔 Identité nœud</div>
+            <div class="vital-value" id="vital-ids">—</div>
+          </div>
+          <div class="vital-row">
+            <div class="vital-key">🌐 Statut réseau</div>
+            <div class="vital-value" id="vital-status">—</div>
+          </div>
+          <div class="vital-row">
+            <div class="vital-key">💓 Dernier heartbeat</div>
+            <div class="vital-value" id="vital-heartbeat">—</div>
+          </div>
+          <div class="vital-row">
+            <div class="vital-key">⭐ Note de relais</div>
+            <div class="vital-value" id="vital-relaynote">XX=0.92 YY=0.95 ZZ=0.91</div>
+          </div>
+          <div class="vital-row">
+            <div class="vital-key">🕓 Fenêtres horaires</div>
+            <div class="vital-value" id="vital-windows">Malik=24/7 | Kevin=08-22h | Relais=24/7</div>
+          </div>
+          <div class="vital-row">
+            <div class="vital-key">📦 Messages non délivrés</div>
+            <div class="vital-value" id="vital-undelivered">—</div>
+          </div>
+          <div class="vital-row">
+            <div class="vital-key">📥 Tampons offline</div>
+            <div class="vital-value" id="vital-offline">ZZ(0), YY(0)</div>
+          </div>
+          <div class="vital-row">
+            <div class="vital-key">🔢 Index & compteurs ST</div>
+            <div class="vital-value" id="vital-stats">Height=0 | ST=0x0</div>
+          </div>
+          <div class="vital-row">
+            <div class="vital-key">⚙️ Paramètres globaux</div>
+            <div class="vital-value" id="vital-params">TTL=4s-window | MaxHop=4</div>
+          </div>
+        </div>
+        <div class="vital-sep"></div>
+      </div>
+    </section>
+
+    <!-- Journal central -->
+    <section class="l1-middle-box">
+      <div class="l1-title">L1 – JOURNAL CENTRAL</div>
+      <div id="middle-log" class="l1-log" role="log" aria-label="Journal central L1"></div>
+    </section>
+
+    <!-- Journal éphémère -->
+    <section class="l1-ephem-box">
+      <div class="l1-title">L1 – ÉPHÉMÈRE (⚠️ Historique glissant ≈ 4 s)</div>
+      <div id="ephem-log" class="l1-log" role="log" aria-label="Journal éphémère"></div>
+    </section>
+  </footer>
+
+  <!-- Application modulaire -->
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+/* ===========================================
+   LAYOUT ET STRUCTURE GLOBALE
+   =========================================== */
+
+/* Réinitialisation et base */
+html, body {
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: var(--bg-dark);
+  color: var(--txt-main);
+  /* Espace pour la barre haute et panneau L1 */
+  padding: var(--dash-h) 20px calc(var(--dash-h) + var(--l1-h) + 10px) 20px;
+}
+
+/* En-tête principal */
+h1 {
+  font-size: 1rem;
+  margin: 0 0 10px 0;
+  color: var(--accent);
+}
+
+/* Grid principal des nœuds */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+
+/* Barre de contrôle supérieure */
+.timeline-top {
+  background: var(--bg-box);
+  box-shadow: var(--shadow-sm);
+  border-bottom: 1px solid var(--border-color);
+  position: fixed;
+  top: 0;
+  left: 0; 
+  right: 0;
+  height: var(--dash-h);
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: space-between;
+  padding: 6px 20px;
+  gap: 20px;
+  z-index: 950;
+  font-size: 0.9rem;
+  color: var(--txt-main);
+}
+
+/* Panneau L1 */
+.l1-band {
+  position: relative;
+  margin-top: 20px;
+  height: var(--l1-h);
+  background: var(--bg-panel);
+  border-top: 2px solid var(--accent);
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 10px;
+  padding: 8px 12px;
+  box-shadow: var(--shadow-lg);
+  z-index: 900;
+  color: var(--txt-main);
+}
